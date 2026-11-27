@@ -3,8 +3,17 @@ import Class_hocsinh
 import prettytable
 import statistics
 
-conn=sqlite3.connect("bảng_điễ̉m.db")
+DATABASE_NAME = "bảng_điễ̉m.db"
+conn=sqlite3.connect(DATABASE_NAME)
 c=conn.cursor()
+
+def Ensure_connection():
+    global conn, c
+    try:
+        conn.execute("SELECT 1;")
+    except sqlite3.ProgrammingError:
+        conn=sqlite3.connect(DATABASE_NAME)
+        c=conn.cursor()
 
 def Create_table(table_name):
     with conn:
@@ -146,7 +155,7 @@ if __name__=="__main__":
                         break
             while working_table is not None:
 
-                action2=input("\nChon hoat dong: \n[1] Them du lieu\n[2] Xem du lieu\n[3] Xoa bang\n[4] Cap nhat du lieu\n[5] Xoa du lieu\n[6] Xem diem 3 mon\n[7] Tinh_toan_1_mon\n\n[8] Tro ve\n=> ")
+                action2=input("\nChon hoat dong: \n[1] Them du lieu\n[2] Xem du lieu\n[3] Xoa bang\n[4] Cap nhat du lieu\n[5] Xoa du lieu\n[6] Xem diem 3 mon\n[7] Tinh_toan_1_mon\n[8] Tro ve\n=> ")
 
                 if action2=="1":
                     Du_lieu=list(input("\nNhap du lieu hoc sinh (id, ho, ten, toan, van, ly, hoa, anh, su, cong nghe) cach nhau boi dau phay\n=> ").split(","))
@@ -249,8 +258,8 @@ if __name__=="__main__":
                     print(table)
 
                 elif action2=="7":
-                    subject=input("\nNhap mon hoc can tinh toan (Toan, Van, Ly, Hoa, Anh, Su, CongNghe)\n=> ")
-                    if subject not in ["Toan", "Van", "Ly", "Hoa", "Anh", "Su", "CongNghe"]:
+                    subject=input("\nNhap mon hoc can tinh toan (Toan, Van, Ly, Hoa, Anh, Su, CongNghe, TrungBinh)\n=> ")
+                    if subject not in ["Toan", "Van", "Ly", "Hoa", "Anh", "Su", "CongNghe", "TrungBinh"]:
                         print("\nDu lieu khong hop le.")
                         continue
                     average=Get_average(working_table, subject)
