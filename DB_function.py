@@ -16,6 +16,9 @@ def Ensure_connection():
         c=conn.cursor()
 
 def Create_table(table_name):
+    """
+    table_name: str
+    """
     with conn:
         c.execute("""CREATE TABLE IF NOT EXISTS {} (
             ID INTEGER PRIMARY KEY,
@@ -32,6 +35,10 @@ def Create_table(table_name):
         );""".format(table_name))
 
 def Insert_data(table_name, hoc_sinh):
+    """
+    table_name: str
+    hoc_sinh: Class_hocsinh.HocSinh
+    """
     Info=[hoc_sinh.id, hoc_sinh.ho, hoc_sinh.ten, hoc_sinh.toan, hoc_sinh.van, hoc_sinh.ly, hoc_sinh.hoa, hoc_sinh.anh, hoc_sinh.su, hoc_sinh.cong_nghe]
     trung_binh=sum(Info[3:])/len(Info[3:])
     Info.append(trung_binh)
@@ -40,21 +47,45 @@ def Insert_data(table_name, hoc_sinh):
                   (Info[0], Info[1], Info[2], Info[3], Info[4], Info[5], Info[6], Info[7], Info[8], Info[9], Info[10]))
 
 def Get_table_list():
+    """
+    return: list of str
+    """
     c.execute("SELECT name FROM sqlite_master WHERE type='table';")
     return [table[0] for table in c.fetchall()]
 
 def Get_table_data(table_name, sort_by=None):
+    """
+    table_name: str
+    sort_by: str or None
+    return: list of tuples
+    """
     if sort_by is not None:
         c.execute("SELECT * FROM {} ORDER BY {};".format(table_name, sort_by))
     else:
         c.execute("SELECT * FROM {};".format(table_name))
     return c.fetchall()
 
+def Get_ID_list(table_name):
+    """
+    table_name: str
+    return: list of int
+    """
+    c.execute("SELECT ID FROM {};".format(table_name))
+    return [i[0] for i in c.fetchall()]
+
 def Delete_table(table_name):
+    """
+    table_name: str
+    """
     with conn:
         c.execute("DROP TABLE IF EXISTS {};".format(table_name))
 
 def Update_data(table_name, ID, Toan=-1, Van=-1, Ly=-1, Hoa=-1, Anh=-1, Su=-1, CongNghe=-1):
+    """
+    table_name: str
+    ID: int
+    Toan, Van, Ly, Hoa, Anh, Su, CongNghe: float
+    """
     with conn:
         if Toan != -1:
             c.execute("UPDATE {} SET Toan = ? WHERE ID = ?;".format(table_name), (Toan, ID))
@@ -76,10 +107,20 @@ def Update_data(table_name, ID, Toan=-1, Van=-1, Ly=-1, Hoa=-1, Anh=-1, Su=-1, C
                 c.execute("UPDATE {} SET TrungBinh = ? WHERE ID = ?;".format(table_name), (trung_binh, ID))
 
 def Delete_data(table_name, ID):
+    """
+    table_name: str
+    ID: int
+    """
     with conn:
         c.execute("DELETE FROM {} WHERE ID = ?;".format(table_name), (ID,))
 
 def Get_3_subjects(table_name, subject1, subject2, subject3, sort_by="ID"):
+    """
+    table_name: str
+    subject1, subject2, subject3: str
+    sort_by: str
+    return: list of tuples
+    """
     if sort_by=="TrungBinh":
         c.execute("SELECT {}, {}, {} FROM {} ORDER BY ID;".format(subject1, subject2, subject3, table_name))
     else:
@@ -99,26 +140,51 @@ def Get_3_subjects(table_name, subject1, subject2, subject3, sort_by="ID"):
     return Table
 
 def Get_average(table_name, subject):
+    """
+    table_name: str
+    subject: str
+    return: float
+    """
     c.execute("SELECT {} FROM {};".format(subject, table_name))
     grades=[i[0] for i in c.fetchall()]
     return round(statistics.mean(grades), 2)
 
 def Get_median(table_name, subject):
+    """
+    table_name: str
+    subject: str
+    return: float
+    """
     c.execute("SELECT {} FROM {};".format(subject, table_name))
     grades=[i[0] for i in c.fetchall()]
     return round(statistics.median(grades), 2)
 
 def Get_high_median(table_name, subject):
+    """
+    table_name: str
+    subject: str
+    return: float
+    """
     c.execute("SELECT {} FROM {};".format(subject, table_name))
     grades=[i[0] for i in c.fetchall()]
     return round(statistics.median_high(grades), 2)
 
 def Get_low_median(table_name, subject):
+    """
+    table_name: str
+    subject: str
+    return: float
+    """
     c.execute("SELECT {} FROM {};".format(subject, table_name))
     grades=[i[0] for i in c.fetchall()]
     return round(statistics.median_low(grades), 2)
 
 def Get_variance(table_name, subject):
+    """
+    table_name: str
+    subject: str
+    return: float
+    """
     c.execute("SELECT {} FROM {};".format(subject, table_name))
     grades=[i[0] for i in c.fetchall()]
     return round(statistics.variance(grades), 2)
@@ -136,6 +202,9 @@ if __name__=="__main__":
 
         if action=="1":
             table_name=input("\nNhap ten bang: ")
+            if table_name in table_list:
+                print("\nBang da ton tai.")
+                continue
             Create_table(table_name)
             if table_name not in table_list:
                 table_list.append(table_name)
@@ -153,6 +222,9 @@ if __name__=="__main__":
                     print("\nBang khong ton tai.")
                     if input("Nhap lai ten bang? [y/n]: ")=="n":
                         break
+
+            ID_list=Get_ID_list(working_table)
+            
             while working_table is not None:
 
                 action2=input("\nChon hoat dong: \n[1] Them du lieu\n[2] Xem du lieu\n[3] Xoa bang\n[4] Cap nhat du lieu\n[5] Xoa du lieu\n[6] Xem diem 3 mon\n[7] Tinh_toan_1_mon\n[8] Tro ve\n=> ")
@@ -161,6 +233,9 @@ if __name__=="__main__":
                     Du_lieu=list(input("\nNhap du lieu hoc sinh (id, ho, ten, toan, van, ly, hoa, anh, su, cong nghe) cach nhau boi dau phay\n=> ").split(","))
                     if len(Du_lieu)!=10:
                         print("\nDu lieu khong hop le.")
+                        continue
+                    if int(Du_lieu[0]) in ID_list:
+                        print("\nID da ton tai.")
                         continue
                     HocSinh=Class_hocsinh.HocSinh(int(Du_lieu[0]), Du_lieu[1], Du_lieu[2], float(Du_lieu[3]), float(Du_lieu[4]), float(Du_lieu[5]), float(Du_lieu[6]), float(Du_lieu[7]), float(Du_lieu[8]), float(Du_lieu[9]))
                     Insert_data(working_table, HocSinh)
@@ -209,7 +284,7 @@ if __name__=="__main__":
 
                 elif action2=="4":
                     ID=int(input("\nNhap ID hoc sinh can cap nhat: "))
-                    if not any(i[0]==ID for i in Get_table_data(working_table)):
+                    if ID not in Get_ID_list(working_table):
                         print("\nID khong ton tai.")
                         continue
                     Grade=list(map(float, input("Nhap diem moi (toan,ly,hoa,anh,su,cong nghe) (nhap -1 neu khong muon cap nhat,cach nhau boi dau phay)\n=> ").split(",")))
@@ -220,7 +295,7 @@ if __name__=="__main__":
                 
                 elif action2=="5":
                     ID=int(input("\nNhap ID hoc sinh can xoa: "))
-                    if not any(i[0]==ID for i in Get_table_data(working_table)):
+                    if ID not in Get_ID_list(working_table):
                         print("\nID khong ton tai.")
                         continue
                     Delete_data(working_table, ID)

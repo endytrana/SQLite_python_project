@@ -198,6 +198,9 @@ class StudentGradeApp:
 				messagebox.showwarning("Ten bang khong hop le", "Ten bang phai bat dau bang chu cai hoac _ va chi gom chu, so, _.", parent=dialog)
 				return
 			try:
+				if name in DB_function.Get_table_list():
+					messagebox.showwarning("Bang da ton tai", f"Bang '{name}' da ton tai.", parent=dialog)
+					return
 				DB_function.Create_table(name)
 			except sqlite_error_types() as error:
 				self._show_error("tao bang", error)
@@ -323,6 +326,8 @@ class StudentGradeApp:
 			try:
 				if update:
 					student_id = int(variables["ID"].get().strip())
+					if student_id not in DB_function.Get_ID_list(table_name):
+						raise ValueError("ID khong ton tai.")
 					grades = {}
 					for subject in SUBJECTS:
 						raw = variables[subject].get().strip()
@@ -336,6 +341,8 @@ class StudentGradeApp:
 					DB_function.Update_data(table_name, student_id, **grades)
 				else:
 					student_id = int(variables["ID"].get().strip())
+					if student_id in DB_function.Get_ID_list(table_name):
+						raise ValueError("ID da ton tai.")
 					surname = variables["Ho"].get().strip()
 					given_name = variables["Ten"].get().strip()
 					if not surname or not given_name:
@@ -385,7 +392,11 @@ class StudentGradeApp:
 		if not messagebox.askyesno("Xac nhan xoa", f"Xoa hoc sinh ID {values[0]}?", parent=self.root):
 			return
 		try:
-			DB_function.Delete_data(table_name, int(values[0]))
+			student_id = int(values[0])
+			if student_id not in DB_function.Get_ID_list(table_name):
+				messagebox.showwarning("ID khong ton tai", f"Khong tim thay hoc sinh ID {student_id}.", parent=self.root)
+				return
+			DB_function.Delete_data(table_name, student_id)
 		except sqlite_error_types() as error:
 			self._show_error("xoa hoc sinh", error)
 			return
@@ -467,4 +478,3 @@ def main():
 
 if __name__ == "__main__":
 	main()
-
