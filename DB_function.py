@@ -1,7 +1,6 @@
 import sqlite3
 import Class_hocsinh
 import statistics
-import random
 DATABASE_NAME = "bảng_điễ̉m.db"
 conn=sqlite3.connect(DATABASE_NAME)
 c=conn.cursor()

@@ -1,5 +1,4 @@
 import re
-import statistics
 import tkinter as tk
 from tkinter import messagebox, ttk
 import Class_hocsinh
