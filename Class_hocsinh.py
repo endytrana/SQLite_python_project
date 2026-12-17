@@ -1,8 +1,8 @@
 class HocSinh:
-    def __init__(self,ID,ho, ten, toan, van, ly, hoa, anh, su, cong_nghe):
+    def __init__(self,ID,lop, ho_ten, toan, van, ly, hoa, anh, su, cong_nghe):
         self.id = ID
-        self.ho = ho
-        self.ten = ten
+        self.lop = lop
+        self.ho_ten = ho_ten
         self.toan = toan
         self.van = van
         self.ly = ly

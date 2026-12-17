@@ -1,2 +1,0 @@
-prettytable==3.18.0
-wcwidth==0.9.3
